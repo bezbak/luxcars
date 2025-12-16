@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+{% block title %}О нас | Luxcars.uae{% endblock %}
+
+{% block content %}
+<!-- CONTENT -->
+<main>
+  <section class="max-w-4xl mx-auto px-6 py-16">
+      <h1 class="text-4xl font-bold mb-8">{{ about.title }}</h1>
+      {% if about.history %}
+      <div class="mb-8">
+          <h2 class="text-2xl font-semibold mb-2">История</h2>
+          <p class="text-gray-700">{{ about.history|linebreaks }}</p>
+      </div>
+      {% endif %}
+      {% if about.mission %}
+      <div class="mb-8">
+          <h2 class="text-2xl font-semibold mb-2">Миссия</h2>
+          <p class="text-gray-700">{{ about.mission|linebreaks }}</p>
+      </div>
+      {% endif %}
+      {% if about.additional_info %}
+      <div class="mb-8">
+          <h2 class="text-2xl font-semibold mb-2">О нас</h2>
+          <p class="text-gray-700">{{ about.additional_info|linebreaks }}</p>
+      </div>
+      {% endif %}
+  </section>
+</main>
+{% endblock %}

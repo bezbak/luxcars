@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  {{ car_title|default:"Car Detail" }} | LuxCars
+{% endblock %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-6 py-16">
+  <h1 id="car-title" class="text-2xl font-semibold mb-6"></h1>
+  <div class="grid lg:grid-cols-3 gap-10">
+    <!-- Gallery -->
+    <div class="lg:col-span-2 grid grid-cols-4 gap-4" id="gallery-root">
+      <div class="col-span-3 relative bg-white rounded-xl p-4 cursor-pointer" id="main-image-box">
+        <img id="main-image" src="" class="w-full object-contain rounded-xl" alt="Main photo" loading="lazy"/>
+      </div>
+      <div class="space-y-4 flex flex-col" id="thumbs-box">
+        <!-- Thumbnails will be loaded here -->
+      </div>
+    </div>
+    <!-- Sidebar -->
+    <div class="space-y-6">
+      <div class="bg-white text-black rounded-xl p-6 shadow">
+        <p id="price" class="text-xl font-semibold mb-2"></p>
+        <p class="text-xs text-gray-500 mb-4" id="seo-description"></p>
+        <a id="reserve-btn"
+           class="w-full bg-red-600 text-white py-3 rounded-lg font-semibold flex justify-center items-center"
+           target="_blank" rel="noopener">
+          Reserve the car
+        </a>
+      </div>
+      <div class="bg-white text-black rounded-xl p-6 shadow text-sm">
+        <p class="font-semibold mb-2">Still have questions?</p>
+        <p class="text-gray-600 mb-4">We are always here to help! If you have any questions or require further information, do not hesitate to contact our manager right now</p>
+        <a id="consult-btn"
+           class="w-full border border-red-600 text-red-600 py-2 rounded-lg flex justify-center items-center"
+           target="_blank" rel="noopener">
+          Personal consultation
+        </a>
+      </div>
+    </div>
+  </div>
+  <!-- Meta -->
+  <div class="text-sm text-gray-400 mt-6" id="seo-meta"></div>
+  <!-- Description -->
+  <div class="mt-10">
+    <h2 class="text-lg font-semibold mb-3">Description</h2>
+    <p id="description" class="text-gray-700 max-w-4xl"></p>
+  </div>
+  <!-- Characteristics -->
+  <div class="mt-12">
+    <h2 class="text-lg font-semibold mb-4">Characteristics</h2>
+    <div id="characteristics" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-y-3 text-sm"></div>
+  </div>
+</section>
+
+<!-- Modal Slider -->
+<div id="modal-slider" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 hidden">
+  <button id="modal-close" class="absolute top-6 right-8 text-white text-3xl font-bold z-60">&times;</button>
+  <div class="relative w-full max-w-3xl flex flex-col items-center">
+    <img id="modal-image" src="" class="max-h-[70vh] rounded-xl object-contain bg-white" alt="Car photo" />
+    <div class="flex justify-center gap-4 mt-6" id="modal-thumbs"></div>
+    <button id="modal-prev" class="absolute left-0 top-1/2 -translate-y-1/2 text-white text-4xl px-3 py-1 bg-black/40 rounded-full">&lt;</button>
+    <button id="modal-next" class="absolute right-0 top-1/2 -translate-y-1/2 text-white text-4xl px-3 py-1 bg-black/40 rounded-full">&gt;</button>
+  </div>
+</div>
+
+<script>
+const slug = '{{ slug }}'
+let carImages = [];
+let currentModalIdx = 0;
+
+function openModalSlider(idx) {
+  const modal = document.getElementById('modal-slider');
+  const modalImg = document.getElementById('modal-image');
+  const modalThumbs = document.getElementById('modal-thumbs');
+  modal.classList.remove('hidden');
+  showModalImage(idx);
+
+  // Thumbnails in modal
+  modalThumbs.innerHTML = '';
+  carImages.forEach((img, i) => {
+    modalThumbs.innerHTML += `<img src="${img.image}" class="h-14 w-20 object-cover rounded cursor-pointer ${i === idx ? 'ring-4 ring-red-600' : ''}" onclick="showModalImage(${i})" />`;
+  });
+}
+
+function showModalImage(idx) {
+  currentModalIdx = idx;
+  const modalImg = document.getElementById('modal-image');
+  modalImg.src = carImages[idx].image;
+  // Highlight current thumb
+  const modalThumbs = document.getElementById('modal-thumbs');
+  Array.from(modalThumbs.children).forEach((el, i) => {
+    el.classList.toggle('ring-4', i === idx);
+    el.classList.toggle('ring-red-600', i === idx);
+  });
+}
+
+function closeModalSlider() {
+  document.getElementById('modal-slider').classList.add('hidden');
+}
+
+function modalPrev() {
+  let idx = (currentModalIdx - 1 + carImages.length) % carImages.length;
+  showModalImage(idx);
+}
+function modalNext() {
+  let idx = (currentModalIdx + 1) % carImages.length;
+  showModalImage(idx);
+}
+
+fetch(`/api/v1/cars/${slug}/`)
+  .then(res => res.json())
+  .then(car => {
+    document.getElementById('car-title').innerText = car.title
+    document.title = `${car.title} | LuxCars`
+    // SEO meta
+    document.getElementById('seo-meta').innerHTML = `
+      Brand: <span class="text-gray-400">${car.brand}</span> &nbsp;&nbsp;
+      Category: <span class="text-gray-400">${car.category}</span>
+    `
+    document.getElementById('seo-description').innerText = car.description?.substring(0, 160)
+    // Gallery logic
+    carImages = car.images;
+    // Main image
+    const mainImage = car.images[0] ? car.images[0].image : '';
+    document.getElementById('main-image').src = mainImage;
+    // Thumbnails
+    const thumbsBox = document.getElementById('thumbs-box');
+    thumbsBox.innerHTML = '';
+    let thumbsToShow = car.images.slice(1, 4);
+    thumbsToShow.forEach((img, idx) => {
+      thumbsBox.innerHTML += `
+        <img src="${img.image}" class="bg-white rounded-xl p-2 w-full object-cover cursor-pointer" alt="thumb ${idx+2}" loading="lazy" onclick="openModalSlider(${idx+1})"/>
+      `;
+    });
+    // "See all" on last thumb if more than 4 images
+    if (car.images.length > 4) {
+      thumbsBox.lastElementChild.outerHTML = `
+        <div class="relative cursor-pointer" onclick="openModalSlider(3)">
+          <img src="${car.images[3].image}" class="bg-white rounded-xl p-2 w-full object-cover" alt="thumb 4" loading="lazy"/>
+          <span class="absolute bottom-2 right-2 bg-red-600 text-white text-xs px-3 py-1 rounded flex items-center gap-1">
+            <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 10l4.553 2.276A2 2 0 0121 14.026V17a2 2 0 01-2 2H5a2 2 0 01-2-2v-2.974a2 2 0 011.447-1.75L9 10"></path></svg>
+            See all
+          </span>
+        </div>
+      `;
+    }
+    // Clicks
+    document.getElementById('main-image-box').onclick = () => openModalSlider(0);
+    Array.from(thumbsBox.children).forEach((el, idx) => {
+      el.onclick = () => openModalSlider(idx+1);
+    });
+
+    // Price
+    document.getElementById('price').innerHTML = `USD ${car.price_per_day} <span class="text-sm font-normal">/ day *</span>`
+    // Description
+    document.getElementById('description').innerText = car.description
+    // Characteristics
+    document.getElementById('characteristics').innerHTML = `
+      <p>Year: <span class="text-gray-400">${car.year}</span></p>
+      <p>Engine: <span class="text-gray-400">${car.engine}</span></p>
+      <p>Drivetrain: <span class="text-gray-400">${car.drivetrain}</span></p>
+      <p>Horsepower: <span class="text-gray-400">${car.horsepower} hp</span></p>
+      <p>Transmission: <span class="text-gray-400">${car.transmission}</span></p>
+      <p>Engine volume: <span class="text-gray-400">${car.engine_volume} cubic cm</span></p>
+      <p>0–100 km/h: <span class="text-gray-400">${car.acceleration}</span></p>
+      <p>Max speed: <span class="text-gray-400">${car.max_speed} km/h</span></p>
+      <p>Fuel type: <span class="text-gray-400">${car.fuel_type}</span></p>
+      <p>Body color: <span class="text-gray-400">${car.body_color}</span></p>
+      <p>Interior color: <span class="text-gray-400">${car.interior_color}</span></p>
+      <p>Seats: <span class="text-gray-400">${car.seats}</span></p>
+    `
+    // WhatsApp links
+    const whatsappBase = "https://wa.me/971561603970";
+    const reserveText = encodeURIComponent(`Здравствуйте! Я хочу забронировать ${car.title}`);
+    const consultText = encodeURIComponent("Здравствуйте! Я хочу получить персональную консультацию");
+    document.getElementById('reserve-btn').href = `${whatsappBase}?text=${reserveText}`;
+    document.getElementById('consult-btn').href = `${whatsappBase}?text=${consultText}`;
+  });
+
+// Modal logic
+document.getElementById('modal-close').onclick = closeModalSlider;
+document.getElementById('modal-slider').onclick = function(e) {
+  if (e.target === this) closeModalSlider();
+};
+document.getElementById('modal-prev').onclick = modalPrev;
+document.getElementById('modal-next').onclick = modalNext;
+window.showModalImage = showModalImage; // for inline onclick
+window.openModalSlider = openModalSlider; // for inline onclick
+</script>
+{% endblock %}

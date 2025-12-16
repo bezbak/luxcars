@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}
+  Catalog | Luxcars.uae
+{% endblock %}
+
+{% block content %}
+  <!-- Header -->
+
+  <!-- Toolbar -->
+  {% comment %} <section class="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center">
+    <span class="text-black/60 text-sm">Home / Cars</span>
+    <div class="flex gap-3">
+      <button class="border border-black/20 px-4 py-2 rounded-lg text-sm hover:border-gold">Filters</button>
+      <button class="border border-black/20 px-4 py-2 rounded-lg text-sm hover:border-gold">Sorting</button>
+    </div>
+  </section>
+
+  <!-- Catalog -->
+  <section class="max-w-7xl mx-auto px-6 pb-20">
+    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <!-- Card -->
+      <div class="bg-[#fff] rounded-2xl overflow-hidden shadow-xl hover:scale-[1.02] transition">
+        <div class="relative">
+          <img src="https://images.unsplash.com/photo-1617531653332-bd46c24f2068" class="h-56 w-full object-cover" />
+          <span class="absolute top-3 right-3 bg-gold text-black text-xs px-3 py-1 rounded-full">SALE</span>
+        </div>
+        <div class="p-5 space-y-3">
+          <h3 class="font-semibold text-lg">Rolls-Royce Cullinan</h3>
+          <p class="text-gold text-xl font-bold">
+            USD 890 <span class="text-sm font-normal text-black/60">/ day</span>
+          </p>
+          <div class="flex justify-between text-xs text-black/60">
+            <span>250 km/h</span>
+            <span>4.9 sec</span>
+            <span>600 hp</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card -->
+      <div class="bg-[#fff] rounded-2xl overflow-hidden shadow-xl hover:scale-[1.02] transition">
+        <div class="relative">
+          <img src="https://images.unsplash.com/photo-1607853202273-797f1c22a38e" class="h-56 w-full object-cover" />
+          <span class="absolute top-3 right-3 bg-gold text-black text-xs px-3 py-1 rounded-full">SALE</span>
+        </div>
+        <div class="p-5 space-y-3">
+          <h3 class="font-semibold text-lg">Ferrari SF90 Spider</h3>
+          <p class="text-gold text-xl font-bold">
+            USD 1500 <span class="text-sm font-normal text-black/60">/ day</span>
+          </p>
+          <div class="flex justify-between text-xs text-black/60">
+            <span>340 km/h</span>
+            <span>2.5 sec</span>
+            <span>780 hp</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card -->
+      <div class="bg-[#fff] rounded-2xl overflow-hidden shadow-xl hover:scale-[1.02] transition">
+        <div class="relative">
+          <img src="https://images.unsplash.com/photo-1628519592419-bf6bba5dfb3e" class="h-56 w-full object-cover" />
+        </div>
+        <div class="p-5 space-y-3">
+          <h3 class="font-semibold text-lg">Ferrari F8 Spider</h3>
+          <p class="text-gold text-xl font-bold">
+            USD 890 <span class="text-sm font-normal text-black/60">/ day</span>
+          </p>
+          <div class="flex justify-between text-xs text-black/60">
+            <span>340 km/h</span>
+            <span>2.9 sec</span>
+            <span>720 hp</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section> {% endcomment %}
+
+  <section class="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center">
+    <span class="text-black/60 text-sm">
+      Home / Cars
+      {% if category %} / {{ category.title }}{% endif %}
+      {% if brand %} / {{ brand.name }}{% endif %}
+    </span>
+    <div class="flex gap-3">
+      <select id="sort-select" class="border border-black/20 px-4 py-2 rounded-lg text-sm hover:border-gold">
+        <option value="">Sort by</option>
+        <option value="price_asc">Price: Low → High</option>
+        <option value="price_desc">Price: High → Low</option>
+        <option value="year_asc">Year: Old → New</option>
+        <option value="year_desc">Year: New → Old</option>
+      </select>
+      <input id="price-from" type="number" placeholder="Price from" class="border border-black/20 px-2 py-2 rounded-lg text-sm w-28" min="0" />
+      <input id="price-to" type="number" placeholder="Price to" class="border border-black/20 px-2 py-2 rounded-lg text-sm w-28" min="0" />
+      <button id="filter-btn" class="border border-black/20 px-4 py-2 rounded-lg text-sm hover:border-gold">Apply</button>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-6 pb-20">
+    <div id="catalog-list" class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      {% if cars %}
+        {% for car in cars %}
+          <a href="/cars/{{ car.slug }}/" class="bg-[#fff] rounded-2xl overflow-hidden shadow-xl hover:scale-[1.02] transition">
+            <div class="relative">
+              {% with main_image=car.images.first %}
+                {% if main_image %}
+                  <img src="{{ main_image.image.url }}" class="h-56 w-full object-cover" />
+                {% else %}
+                  <img src="{% static 'assets/car-placeholder.png' %}" class="h-56 w-full object-cover" />
+                {% endif %}
+              {% endwith %}
+              {% if car.is_sale %}
+                <span class="absolute top-3 right-3 bg-gold text-black text-xs px-3 py-1 rounded-full">SALE</span>
+              {% endif %}
+            </div>
+            <div class="p-5 space-y-3">
+              <h3 class="font-semibold text-lg">{{ car.title }}</h3>
+              <p class="text-gold text-xl font-bold">
+                USD {{ car.price_per_day }}
+                {% if car.old_price %}
+                  <span class="text-sm font-normal text-black/60 line-through ml-2">USD {{ car.old_price }}</span>
+                {% endif %}
+                <span class="text-sm font-normal text-black/60">/ day</span>
+              </p>
+              <div class="flex justify-between text-xs text-black/60">
+                <span>{{ car.max_speed }} km/h</span>
+                <span>{{ car.acceleration }}</span>
+                <span>{{ car.horsepower }} hp</span>
+              </div>
+            </div>
+          </a>
+        {% empty %}
+          <div class="col-span-3 text-center text-gray-400 py-10">No cars found.</div>
+        {% endfor %}
+      {% endif %}
+    </div>
+    <div id="catalog-empty" class="text-center text-gray-400 py-10 hidden">No cars found.</div>
+  </section>
+{% endblock %}
+
+{% block extra_scripts %}
+  {% if not cars %}
+  <script>
+    function renderCarCard(car) {
+      return `
+            <a href="/cars/${car.slug}/" class="bg-[#fff] rounded-2xl overflow-hidden shadow-xl hover:scale-[1.02] transition">
+              <div class="relative">
+                <img src="${car.main_image || '{% static "assets/car-placeholder.png" %}'}" class="h-56 w-full object-cover" />
+                ${car.is_sale ? `<span class="absolute top-3 right-3 bg-gold text-black text-xs px-3 py-1 rounded-full">SALE</span>` : ''}
+              </div>
+              <div class="p-5 space-y-3">
+                <h3 class="font-semibold text-lg">${car.title}</h3>
+                <p class="text-gold text-xl font-bold">
+                  USD ${car.price_per_day}
+                  ${car.old_price ? `<span class="text-sm font-normal text-black/60 line-through ml-2">USD ${car.old_price}</span>` : ''}
+                  <span class="text-sm font-normal text-black/60">/ day</span>
+                </p>
+                <div class="flex justify-between text-xs text-black/60">
+                  <span>${car.max_speed ? car.max_speed + ' km/h' : ''}</span>
+                  <span>${car.acceleration || ''}</span>
+                  <span>${car.horsepower ? car.horsepower + ' hp' : ''}</span>
+                </div>
+              </div>
+            </a>
+          `
+    }
+    function fetchCars(params = {}) {
+      let url = '/api/v1/cars/'
+      const query = []
+      {% if category %}
+        query.push('category={{ category.slug }}')
+      {% endif %}
+      {% if brand %}
+        query.push('brand={{ brand.id }}')
+      {% endif %}
+      if (params.price_from) query.push('price_from=' + params.price_from)
+      if (params.price_to) query.push('price_to=' + params.price_to)
+      url += query.length ? '?' + query.join('&') : ''
+
+      fetch(url)
+        .then((res) => res.json())
+        .then((data) => {
+          let cars = data.results || data
+          if (params.sort) {
+            if (params.sort === 'price_asc') cars.sort((a, b) => a.price_per_day - b.price_per_day)
+            if (params.sort === 'price_desc') cars.sort((a, b) => b.price_per_day - a.price_per_day)
+            if (params.sort === 'year_asc') cars.sort((a, b) => (a.year || 0) - (b.year || 0))
+            if (params.sort === 'year_desc') cars.sort((a, b) => (b.year || 0) - (a.year || 0))
+          }
+          const list = document.getElementById('catalog-list')
+          const empty = document.getElementById('catalog-empty')
+          list.innerHTML = ''
+          if (!cars.length) {
+            empty.classList.remove('hidden')
+          } else {
+            empty.classList.add('hidden')
+            cars.forEach((car) => (list.innerHTML += renderCarCard(car)))
+          }
+        })
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      fetchCars()
+      document.getElementById('filter-btn').addEventListener('click', function () {
+        const price_from = document.getElementById('price-from').value
+        const price_to = document.getElementById('price-to').value
+        const sort = document.getElementById('sort-select').value
+        fetchCars({ price_from, price_to, sort })
+      })
+      document.getElementById('sort-select').addEventListener('change', function () {
+        const price_from = document.getElementById('price-from').value
+        const price_to = document.getElementById('price-to').value
+        const sort = this.value
+        fetchCars({ price_from, price_to, sort })
+      })
+    })
+  </script>
+  {% endif %}
+{% endblock %}
+
+<!-- WhatsApp Button -->
+<a href="#" class="fixed bottom-6 right-6 bg-green-500 w-14 h-14 rounded-full flex items-center justify-center shadow-lg">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-black" fill="currentColor" viewBox="0 0 24 24">
+    <path d="M12.04 2C6.56 2 2.11 6.44 2.11 11.92c0 1.93.5 3.79 1.45 5.44L2 22l4.77-1.52c1.58.86 3.36 1.32 5.27 1.32h.01c5.48 0 9.93-4.45 9.93-9.93C21.97 6.44 17.52 2 12.04 2z" />
+  </svg>
+</a>

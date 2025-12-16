@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}
+        Luxcars.uae
+      {% endblock %}
+    </title>
+    <meta name="description" content="{% block meta_description %}Luxury car rental in Dubai. Sports, premium, and exclusive cars.{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}Luxcars.uae{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Luxury car rental in Dubai. Sports, premium, and exclusive cars.{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{% static 'assets/bg1.webp' %}{% endblock %}">
+    <link rel="shortcut icon" href="{%static 'assets/bg1.webp'%}" type="image/x-icon">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    {% block extra_head %}
+    {% endblock %}
+  </head>
+
+  <body class="bg-white text-gray-900">
+    <!-- ================= HEADER ================= -->
+    <header class="border-b">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="flex items-center justify-between h-20">
+          <!-- LOGO -->
+          <a href="{% url 'index' %}" class="flex items-center gap-2">
+            
+            <span class="font-bold text-lg">Luxcars</span>
+          </a>
+
+          <!-- NAV -->
+          <nav class="hidden md:flex items-center gap-8 relative">
+            <a href="{% url "cars_list" %}" class="text-gray-600 hover:text-black">Cars</a>
+            {% comment %} <a href="{% url 'all_categories' %}" class="text-gray-600 hover:text-black">Categories</a>
+            <a href="{% url 'all_brands' %}" class="text-gray-600 hover:text-black">Brands</a> {% endcomment %}
+            <!-- CATEGORIES DROPDOWN -->
+            <div class="group relative" id="categories-dropdown">
+              <a href="{% url "all_categories" %}" class="text-gray-600 hover:text-black" id="categories-btn">Categories</a>
+              <div id="categories-menu"
+                   class="absolute z-10 left-1/2 -translate-x-1/2 top-full pt-6 opacity-0 pointer-events-none transition-all duration-300 ease-in-out"
+                   style="min-width:300px;">
+                <div class="w-[400px] bg-white rounded-xl shadow-xl p-8 grid grid-cols-2 gap-6" id="categories-list">
+                  <!-- Categories will be loaded here -->
+                </div>
+              </div>
+            </div>
+            <!-- BRANDS DROPDOWN -->
+            <div class="group relative" id="brands-dropdown">
+              <a href="{% url 'all_brands' %}" class="text-gray-600 hover:text-black" id="brands-btn">Brands</a>
+              <div id="brands-menu"
+                   class="absolute z-10 left-1/2 -translate-x-1/2 top-full pt-6 opacity-0 pointer-events-none transition-all duration-300 ease-in-out"
+                   style="min-width:300px;">
+                <div class="w-[400px] bg-white rounded-xl shadow-xl p-8 grid grid-cols-2 gap-6" id="brands-list">
+                  <!-- Brands will be loaded here -->
+                </div>
+              </div>
+            </div>
+            {% comment %} <a href="#" class="text-gray-600 hover:text-black">Prices</a> {% endcomment %}
+            <a href="{% url 'about' %}" class="text-gray-600 hover:text-black">About</a>
+            <a href="{% url 'contacts' %}" class="text-gray-600 hover:text-black">Contacts</a>
+          </nav>
+
+          <!-- RIGHT -->
+          <div class="flex items-center gap-4">
+            <button class="w-8 h-8 rounded-full border"></button>
+            <button class="px-4 py-2 rounded-full border">Account</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= PAGE CONTENT ================= -->
+    <main>
+      {% block content %}
+      {% endblock %}
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-black text-white py-10 text-center">
+      <p class="text-gray-300">© 2025 Luxcars.uae. All Rights Reserved.</p>
+    </footer>
+
+    <!-- WhatsApp -->
+    <a href="https://wa.me/971561603970" target="_blank" rel="noopener"
+       class="fixed bottom-6 right-6 bg-green-500 text-white p-4 rounded-full shadow-lg text-2xl flex items-center gap-2 z-50 hover:bg-green-600 transition">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor" class="w-7 h-7">
+        <path d="M16 3C9.373 3 4 8.373 4 15c0 2.385.832 4.58 2.236 6.364L4 29l7.01-2.207A12.94 12.94 0 0 0 16 27c6.627 0 12-5.373 12-12S22.627 3 16 3zm0 22c-1.77 0-3.484-.463-4.98-1.34l-.355-.207-4.163 1.312 1.36-3.98-.23-.37C6.22 18.13 5.5 16.6 5.5 15c0-5.799 4.701-10.5 10.5-10.5S26.5 9.201 26.5 15 21.799 25.5 16 25.5zm5.07-7.43c-.277-.139-1.637-.807-1.89-.899-.253-.093-.437-.139-.62.14-.184.278-.71.899-.87 1.085-.16.185-.32.208-.597.07-.277-.139-1.17-.431-2.23-1.374-.824-.735-1.38-1.642-1.543-1.92-.16-.278-.017-.428.122-.567.126-.125.278-.326.417-.489.139-.163.185-.278.278-.463.093-.185.047-.347-.023-.486-.07-.139-.62-1.497-.85-2.05-.224-.539-.453-.466-.62-.475l-.527-.01c-.17 0-.446.064-.68.298-.233.233-.89.87-.89 2.123 0 1.253.91 2.463 1.037 2.635.126.163 1.79 2.73 4.34 3.72.607.209 1.08.334 1.45.427.609.155 1.163.133 1.6.081.488-.058 1.637-.668 1.87-1.312.232-.645.232-1.197.162-1.312-.07-.116-.253-.185-.53-.324z"/>
+      </svg>
+      {% comment %} <span class="hidden sm:inline">+971 56 160 3970</span> {% endcomment %}
+    </a>
+
+    {% block extra_scripts %}
+ 
+    {% endblock %}
+       <script>
+      // Categories dropdown logic
+      const categoriesBtn = document.getElementById('categories-btn');
+      const categoriesMenu = document.getElementById('categories-menu');
+      const categoriesList = document.getElementById('categories-list');
+      let categoriesLoaded = false;
+
+      categoriesBtn.addEventListener('mouseenter', showCategoriesMenu);
+      categoriesBtn.addEventListener('focus', showCategoriesMenu);
+      categoriesBtn.addEventListener('mouseleave', hideCategoriesMenu);
+      categoriesMenu.addEventListener('mouseenter', showCategoriesMenu);
+      categoriesMenu.addEventListener('mouseleave', hideCategoriesMenu);
+
+      function showCategoriesMenu() {
+        categoriesMenu.classList.remove('opacity-0', 'pointer-events-none');
+        categoriesMenu.classList.add('opacity-100');
+        if (!categoriesLoaded) {
+          fetch('/api/v1/categories/')
+            .then(res => res.json())
+            .then(data => {
+              categoriesList.innerHTML = '';
+              data.forEach(cat => {
+                categoriesList.innerHTML += `<a href="/categories/${cat.slug}/" class="hover:text-black cursor-pointer block">${cat.name || cat.title}</a>`;
+              });
+              categoriesLoaded = true;
+            });
+        }
+      }
+      function hideCategoriesMenu() {
+        categoriesMenu.classList.add('opacity-0', 'pointer-events-none');
+        categoriesMenu.classList.remove('opacity-100');
+      }
+
+      // Brands dropdown logic
+      const brandsBtn = document.getElementById('brands-btn');
+      const brandsMenu = document.getElementById('brands-menu');
+      const brandsList = document.getElementById('brands-list');
+      let brandsLoaded = false;
+
+      brandsBtn.addEventListener('mouseenter', showBrandsMenu);
+      brandsBtn.addEventListener('focus', showBrandsMenu);
+      brandsBtn.addEventListener('mouseleave', hideBrandsMenu);
+      brandsMenu.addEventListener('mouseenter', showBrandsMenu);
+      brandsMenu.addEventListener('mouseleave', hideBrandsMenu);
+
+      function showBrandsMenu() {
+        brandsMenu.classList.remove('opacity-0', 'pointer-events-none');
+        brandsMenu.classList.add('opacity-100');
+        if (!brandsLoaded) {
+          fetch('/api/v1/brands/')
+            .then(res => res.json())
+            .then(data => {
+              brandsList.innerHTML = '';
+              data.forEach(brand => {
+                brandsList.innerHTML += `<a href="/brands/${brand.id}/" class="hover:text-black cursor-pointer flex items-center gap-2 block">
+                  ${brand.image ? `<img src="${brand.image}" class="h-6 w-6 object-contain" />` : ''}
+                  <span>${brand.name}</span>
+                </a>`;
+              });
+              brandsLoaded = true;
+            });
+        }
+      }
+      function hideBrandsMenu() {
+        brandsMenu.classList.add('opacity-0', 'pointer-events-none');
+        brandsMenu.classList.remove('opacity-100');
+      }
+    </script>
+  </body>
+</html>
